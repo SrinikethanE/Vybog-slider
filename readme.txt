@@ -4,7 +4,7 @@ Tags: slider, carousel, banner, visual builder, layers
 Requires at least: 5.6
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 3.3
+Stable tag: 3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,9 @@ Yes — paste the `[vybog_slider id="X"]` shortcode into a Shortcode block, or u
 Yes, the builder uses the standard WordPress Media Library for both slide backgrounds and image layers.
 
 == Changelog ==
+
+= 3.4 =
+* Added automatic GitHub Release update checker for WordPress plugins screen.
 
 = 3.3 =
 * Top bar slides dropdown with "+ Add Slide(s)" and slide listing.

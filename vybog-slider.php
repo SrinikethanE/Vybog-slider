@@ -1,9 +1,10 @@
 <?php
 /**
  * Plugin Name:       Vybog Slider
- * Plugin URI:        https://example.com/vybog-slider
+ * Plugin URI:        https://github.com/SrinikethanE/Vybog-slider
+ * Update URI:        https://github.com/SrinikethanE/Vybog-slider
  * Description:       A modern, lightweight visual slide builder for WordPress. Create responsive hero sliders, banners, and carousels with a drag-and-drop layer editor.
- * Version:           3.3
+ * Version:           3.4
  * Author:            Vybog
  * Text Domain:       vybog-slider
  * Requires at least: 5.6
@@ -14,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'VYBOG_SLIDER_VERSION', '3.3' );
+define( 'VYBOG_SLIDER_VERSION', '3.4' );
 define( 'VYBOG_SLIDER_FILE', __FILE__ );
 define( 'VYBOG_SLIDER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'VYBOG_SLIDER_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +30,7 @@ require_once VYBOG_SLIDER_PATH . 'includes/class-vybog-data.php';
 require_once VYBOG_SLIDER_PATH . 'includes/class-vybog-renderer.php';
 require_once VYBOG_SLIDER_PATH . 'includes/class-vybog-shortcode.php';
 require_once VYBOG_SLIDER_PATH . 'includes/class-vybog-ajax.php';
+require_once VYBOG_SLIDER_PATH . 'includes/class-vybog-updater.php';
 
 if ( is_admin() ) {
 	require_once VYBOG_SLIDER_PATH . 'includes/class-vybog-admin.php';
@@ -53,6 +55,7 @@ final class Vybog_Slider {
 		add_action( 'init', array( 'Vybog_Shortcode', 'register' ) );
 
 		Vybog_Ajax::init();
+		Vybog_Updater::init();
 
 		if ( is_admin() ) {
 			Vybog_Admin::init();
