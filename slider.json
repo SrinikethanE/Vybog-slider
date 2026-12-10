@@ -1,0 +1,516 @@
+{
+    "vybog_version": "1.0.12",
+    "exported_at": "2026-09-23T07:14:57+00:00",
+    "site_url": "https://bregante.vybog.co/",
+    "title": "Home slider (Imported)",
+    "config": {
+        "settings": {
+            "width": 1200,
+            "height": 600,
+            "layoutType": "slider",
+            "sizing": "auto",
+            "customCss": "",
+            "autoplay": true,
+            "autoplayDelay": 2000,
+            "loop": true,
+            "arrows": true,
+            "bullets": true,
+            "fullwidth": false,
+            "swipe": true,
+            "responsive": {
+                "notebook": {
+                    "enabled": false,
+                    "width": 1024,
+                    "height": 512
+                },
+                "tablet": {
+                    "enabled": true,
+                    "width": 768,
+                    "height": 480
+                },
+                "mobile": {
+                    "enabled": true,
+                    "width": 320,
+                    "height": 560
+                }
+            }
+        },
+        "slides": [
+            {
+                "id": "slide-ph5anf7",
+                "background": {
+                    "type": "image",
+                    "image": "https://bregante.vybog.co/wp-content/uploads/2026/08/Banner.png",
+                    "color": "#222222",
+                    "fit": "cover",
+                    "videoSrc": "",
+                    "videoAutoplay": true,
+                    "videoLoop": true,
+                    "videoMuted": true,
+                    "url": "https://vimeo.com/1225437688?share=copy&fl=sv&fe=ci",
+                    "urlMediaType": "video",
+                    "overlayEnabled": true,
+                    "overlayColor": "#000000",
+                    "overlayOpacity": 50,
+                    "overlayGradient": "left-to-right",
+                    "overlayColor2": "transparent"
+                },
+                "transition": "slide",
+                "duration": 3000,
+                "layers": [
+                    {
+                        "id": "layer-4sn151s",
+                        "type": "richtext",
+                        "content": "<h1>MORE THAN ACCOUNTING.</h1>nnn<div>Its Everything We Add</div>nn<strong>Bregante + Company is now B+Co.</strong>nnOur name has changed. Our commitment to our clients, our employees and our community hasnu2019t.nnAt B+Co, the u201c+u201d means moreu2014more insight, more planning, and more partnership. We help individuals,nfamilies and businesses move forward with confidence through proactive advisory, tax and assurance services.",
+                        "href": "",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 48,
+                            "y": 50,
+                            "fontSize": 16,
+                            "lineHeight": 1.2,
+                            "color": "#ffffff",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "none",
+                            "out": "none",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "linear"
+                        },
+                        "responsive": []
+                    },
+                    {
+                        "id": "layer-2nwkwpm",
+                        "type": "button",
+                        "content": "Start the Conversation",
+                        "href": "",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 15,
+                            "y": 80,
+                            "fontSize": 16,
+                            "lineHeight": 1.2,
+                            "color": "",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "fade",
+                            "out": "fade",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    }
+                ]
+            },
+            {
+                "id": "slide-n0eds6l",
+                "background": {
+                    "type": "image",
+                    "image": "https://bregante.vybog.co/wp-content/uploads/2026/09/SF-Skyline.jpg",
+                    "color": "#222222",
+                    "fit": "cover",
+                    "videoSrc": "",
+                    "videoAutoplay": true,
+                    "videoLoop": true,
+                    "videoMuted": true,
+                    "url": "",
+                    "urlMediaType": "image",
+                    "overlayEnabled": true,
+                    "overlayColor": "#000000",
+                    "overlayOpacity": 50,
+                    "overlayGradient": "left-to-right",
+                    "overlayColor2": "transparent"
+                },
+                "transition": "slide",
+                "duration": 3000,
+                "layers": [
+                    {
+                        "id": "layer-5mz12pn",
+                        "type": "richtext",
+                        "content": "<h1>MORE THAN ACCOUNTING.</h1>n<div>Its Everything We Add</div>n<strong>Bregante + Company is now B+Co.</strong>nnOur name has changed. Our commitment to our clients, our employees and our community hasnu2019t.nnAt B+Co, the u201c+u201d means moreu2014more insight, more planning, and more partnership. We help individuals,nfamilies and businesses move forward with confidence through proactive advisory, tax and assurance services.",
+                        "href": "",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 48,
+                            "y": 50,
+                            "fontSize": 16,
+                            "lineHeight": 1.2,
+                            "color": "#ffffff",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "none",
+                            "out": "none",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "linear"
+                        },
+                        "responsive": []
+                    },
+                    {
+                        "id": "layer-ofjkq8g",
+                        "type": "button",
+                        "content": "Start the Conversation",
+                        "href": "#",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 15,
+                            "y": 80,
+                            "fontSize": 14,
+                            "lineHeight": 1.2,
+                            "color": "",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "slide-right",
+                            "out": "slide-left",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    }
+                ]
+            },
+            {
+                "id": "slide-7lt59w2",
+                "background": {
+                    "type": "image",
+                    "image": "https://bregante.vybog.co/wp-content/uploads/2026/09/Bay-bridge-2.png",
+                    "color": "#222222",
+                    "fit": "cover",
+                    "videoSrc": "",
+                    "videoAutoplay": true,
+                    "videoLoop": true,
+                    "videoMuted": true,
+                    "url": "",
+                    "urlMediaType": "image",
+                    "overlayEnabled": true,
+                    "overlayColor": "#000000",
+                    "overlayOpacity": 50,
+                    "overlayGradient": "left-to-right",
+                    "overlayColor2": "transparent"
+                },
+                "transition": "slide",
+                "duration": 3000,
+                "layers": [
+                    {
+                        "id": "layer-0t798p2",
+                        "type": "richtext",
+                        "content": "<h1>MORE THAN ACCOUNTING.</h1><div>Its Everything We Add</div><p><strong>Bregante + Company is now B+Co.</strong></p><p>Our name has changed. Our commitment to our clients, our employees and our community hasnu2019t.</p><p>At B+Co, the u201c+u201d means moreu2014more insight, more planning, and more partnership. We help individuals,<br> families and businesses move forward with confidence through proactive advisory, tax and assurance services.</p>",
+                        "href": "",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 48,
+                            "y": 50,
+                            "fontSize": 16,
+                            "lineHeight": 1.2,
+                            "color": "#ffffff",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "fade",
+                            "out": "fade",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    },
+                    {
+                        "id": "layer-l5mhm38",
+                        "type": "button",
+                        "content": "Start the Conversation",
+                        "href": "#",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 15,
+                            "y": 80,
+                            "fontSize": 18,
+                            "lineHeight": 1.2,
+                            "color": "",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "fade",
+                            "out": "fade",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    }
+                ]
+            },
+            {
+                "id": "slide-5s0sgbq",
+                "background": {
+                    "type": "image",
+                    "image": "https://bregante.vybog.co/wp-content/uploads/2026/09/Bay-bridge-2.png",
+                    "color": "#222222",
+                    "fit": "cover",
+                    "videoSrc": "",
+                    "videoAutoplay": true,
+                    "videoLoop": true,
+                    "videoMuted": true,
+                    "url": "",
+                    "urlMediaType": "image",
+                    "overlayEnabled": true,
+                    "overlayColor": "#000000",
+                    "overlayOpacity": 50,
+                    "overlayGradient": "left-to-right",
+                    "overlayColor2": "transparent"
+                },
+                "transition": "slide",
+                "duration": 3000,
+                "layers": [
+                    {
+                        "id": "layer-uy31yh5",
+                        "type": "richtext",
+                        "content": "<h1>MORE THAN ACCOUNTING.</h1><div>Its Everything We Add</div><p><strong>Bregante + Company is now B+Co.</strong></p><p>Our name has changed. Our commitment to our clients, our employees and our community hasnu2019t.</p><p>At B+Co, the u201c+u201d means moreu2014more insight, more planning, and more partnership. We help individuals,<br> families and businesses move forward with confidence through proactive advisory, tax and assurance services.</p>",
+                        "href": "",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 48,
+                            "y": 50,
+                            "fontSize": 16,
+                            "lineHeight": 1.2,
+                            "color": "#ffffff",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "fade",
+                            "out": "fade",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    },
+                    {
+                        "id": "layer-kki0lu9",
+                        "type": "button",
+                        "content": "Start the Conversation",
+                        "href": "#",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 15,
+                            "y": 80,
+                            "fontSize": 18,
+                            "lineHeight": 1.2,
+                            "color": "",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "fade",
+                            "out": "fade",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    }
+                ]
+            },
+            {
+                "id": "slide-4an3tk8",
+                "background": {
+                    "type": "image",
+                    "image": "https://bregante.vybog.co/wp-content/uploads/2026/09/Bay-bridge-2.png",
+                    "color": "#222222",
+                    "fit": "cover",
+                    "videoSrc": "",
+                    "videoAutoplay": true,
+                    "videoLoop": true,
+                    "videoMuted": true,
+                    "url": "",
+                    "urlMediaType": "image",
+                    "overlayEnabled": true,
+                    "overlayColor": "#000000",
+                    "overlayOpacity": 50,
+                    "overlayGradient": "left-to-right",
+                    "overlayColor2": "transparent"
+                },
+                "transition": "slide",
+                "duration": 3000,
+                "layers": [
+                    {
+                        "id": "layer-j11tsae",
+                        "type": "richtext",
+                        "content": "<h1>MORE THAN ACCOUNTING.</h1><div>Its Everything We Add</div><p><strong>Bregante + Company is now B+Co.</strong></p><p>Our name has changed. Our commitment to our clients, our employees and our community hasnu2019t.</p><p>At B+Co, the u201c+u201d means moreu2014more insight, more planning, and more partnership. We help individuals,<br> families and businesses move forward with confidence through proactive advisory, tax and assurance services.</p>",
+                        "href": "",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 48,
+                            "y": 50,
+                            "fontSize": 16,
+                            "lineHeight": 1.2,
+                            "color": "#ffffff",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "fade",
+                            "out": "fade",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    },
+                    {
+                        "id": "layer-l8wflvl",
+                        "type": "button",
+                        "content": "Start the Conversation",
+                        "href": "#",
+                        "src": "",
+                        "textTag": "p",
+                        "textLink": "",
+                        "textLinkTarget": "_self",
+                        "videoSrc": "",
+                        "videoType": "url",
+                        "poster": "",
+                        "autoplay": false,
+                        "loop": false,
+                        "muted": true,
+                        "style": {
+                            "x": 15,
+                            "y": 80,
+                            "fontSize": 18,
+                            "lineHeight": 1.2,
+                            "color": "",
+                            "bgColor": "",
+                            "weight": "600",
+                            "width": 0,
+                            "height": 0
+                        },
+                        "anim": {
+                            "in": "fade",
+                            "out": "fade",
+                            "delay": 0,
+                            "duration": 600,
+                            "easing": "ease-out"
+                        },
+                        "responsive": []
+                    }
+                ]
+            }
+        ]
+    },
+    "media_map": {
+        "https://bregante.vybog.co/wp-content/uploads/2026/08/Banner.png": "media/2642b1b5e9b43f2a442bd54855b440a0_Banner.png",
+        "https://bregante.vybog.co/wp-content/uploads/2026/09/SF-Skyline.jpg": "media/bd4dd3ce79d77e6a037c9f923843c663_SF-Skyline.jpg",
+        "https://bregante.vybog.co/wp-content/uploads/2026/09/Bay-bridge-2.png": "media/d5e33b8e03ef600015f877df2601ea61_Bay-bridge-2.png"
+    }
+}

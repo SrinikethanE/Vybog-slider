@@ -1,0 +1,1052 @@
+.vybog-slider {
+	position: relative;
+	margin: 0 auto;
+	width: 100%;
+	overflow: hidden;
+}
+
+.vybog-slider>p {
+	margin: 0;
+	padding: 0;
+	display: contents;
+}
+
+.vybog-slider>br,
+.vybog-slider>p>br {
+	display: none !important;
+}
+
+.vybog-slider--fullwidth,
+.vybog-slider--auto,
+.vybog-slider--sizing-auto {
+	width: 100% !important;
+	max-width: none !important;
+}
+
+.vybog-slider--auto .vybog-slider__stage,
+.vybog-slider--sizing-auto .vybog-slider__stage {
+	width: 100% !important;
+}
+
+.vybog-slider--fullscreen,
+.vybog-slider--sizing-fullscreen {
+	width: 100vw !important;
+	height: 100vh !important;
+	min-height: 100vh !important;
+	max-width: none !important;
+}
+
+.vybog-slider--fullscreen .vybog-slider__stage,
+.vybog-slider--sizing-fullscreen .vybog-slider__stage {
+	width: 100% !important;
+	height: 100% !important;
+	aspect-ratio: auto !important;
+}
+
+.vybog-slider__stage {
+	position: relative;
+	width: 100%;
+	overflow: hidden;
+	perspective: 1400px;
+	perspective-origin: 50% 50%;
+}
+
+/* ===== Slides ===== */
+.vybog-slide {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	opacity: 0;
+	visibility: hidden;
+	z-index: 1;
+	pointer-events: none;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+	transform-style: preserve-3d;
+}
+
+.vybog-slide.is-active {
+	opacity: 1;
+	visibility: visible;
+	z-index: 2;
+	pointer-events: auto;
+	transform: none;
+}
+
+.vybog-slide.is-leaving {
+	opacity: 1;
+	visibility: visible;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.vybog-slide__bg {
+	position: absolute;
+	inset: 0;
+	background-repeat: no-repeat;
+	background-position: center;
+	z-index: 0;
+}
+
+.vybog-slide__overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.vybog-slide__layers {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+
+/* ========================================================
+   SLIDE TRANSFORM & TRANSITION ANIMATIONS
+   ======================================================== */
+
+/* 1. Fade transition (default) */
+.vybog-slide.fade-preparing {
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.transition-fade {
+	transition: opacity var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease);
+}
+
+.vybog-slide.transition-fade.is-active {
+	opacity: 1;
+	visibility: visible;
+	z-index: 2;
+}
+
+/* 2. Slide Horizontal transition */
+.vybog-slide.transition-slide {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, cubic-bezier(0.25, 1, 0.5, 1));
+	visibility: visible;
+	opacity: 1;
+}
+
+.vybog-slide.slide-from-next {
+	transform: translate3d(100%, 0, 0) !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	z-index: 2;
+}
+
+.vybog-slide.slide-from-prev {
+	transform: translate3d(-100%, 0, 0) !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	z-index: 2;
+}
+
+.vybog-slide.slide-to-next {
+	transform: translate3d(-100%, 0, 0) !important;
+	z-index: 1;
+}
+
+.vybog-slide.slide-to-prev {
+	transform: translate3d(100%, 0, 0) !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-slide.is-active {
+	transform: translate3d(0, 0, 0) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+/* 3. Slide Vertical transition */
+.vybog-slide.transition-slide-vertical {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, cubic-bezier(0.25, 1, 0.5, 1));
+	visibility: visible;
+	opacity: 1;
+}
+
+.vybog-slide.slide-v-from-next {
+	transform: translate3d(0, 100%, 0) !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	z-index: 2;
+}
+
+.vybog-slide.slide-v-from-prev {
+	transform: translate3d(0, -100%, 0) !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	z-index: 2;
+}
+
+.vybog-slide.slide-v-to-next {
+	transform: translate3d(0, -100%, 0) !important;
+	z-index: 1;
+}
+
+.vybog-slide.slide-v-to-prev {
+	transform: translate3d(0, 100%, 0) !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-slide-vertical.is-active {
+	transform: translate3d(0, 0, 0) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+/* 4. Zoom In (Scale Up) transition */
+.vybog-slide.zoom-preparing {
+	transform: scale(0.8) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.transition-zoom {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease), opacity var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease);
+}
+
+.vybog-slide.transition-zoom.is-active {
+	transform: scale(1) !important;
+	opacity: 1;
+	visibility: visible;
+	z-index: 2;
+}
+
+.vybog-slide.transition-zoom.is-leaving {
+	transform: scale(1.15) !important;
+	opacity: 0 !important;
+	visibility: visible;
+	z-index: 1;
+}
+
+/* 5. Zoom Out (Scale Down) transition */
+.vybog-slide.zoomout-preparing {
+	transform: scale(1.25) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.transition-zoom-out {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease), opacity var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease);
+}
+
+.vybog-slide.transition-zoom-out.is-active {
+	transform: scale(1) !important;
+	opacity: 1;
+	visibility: visible;
+	z-index: 2;
+}
+
+.vybog-slide.transition-zoom-out.is-leaving {
+	transform: scale(0.78) !important;
+	opacity: 0 !important;
+	visibility: visible;
+	z-index: 1;
+}
+
+/* 6. 3D Flip Horizontal transition */
+.vybog-slide.transition-flip-horizontal {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease), opacity var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease);
+}
+
+.vybog-slide.flip-h-from-next {
+	transform: rotateY(-90deg) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.flip-h-from-prev {
+	transform: rotateY(90deg) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.flip-h-to-next {
+	transform: rotateY(90deg) !important;
+	opacity: 0 !important;
+	z-index: 1;
+}
+
+.vybog-slide.flip-h-to-prev {
+	transform: rotateY(-90deg) !important;
+	opacity: 0 !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-flip-horizontal.is-active {
+	transform: rotateY(0deg) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+/* 7. 3D Flip Vertical transition */
+.vybog-slide.transition-flip-vertical {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease), opacity var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease);
+}
+
+.vybog-slide.flip-v-from-next {
+	transform: rotateX(90deg) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.flip-v-from-prev {
+	transform: rotateX(-90deg) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.flip-v-to-next {
+	transform: rotateX(-90deg) !important;
+	opacity: 0 !important;
+	z-index: 1;
+}
+
+.vybog-slide.flip-v-to-prev {
+	transform: rotateX(90deg) !important;
+	opacity: 0 !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-flip-vertical.is-active {
+	transform: rotateX(0deg) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+/* 8. 3D Cube transition */
+.vybog-slide.transition-cube {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease-out), opacity var(--vybog-trans-dur, 0.6s) ease;
+}
+
+.vybog-slide.cube-from-next {
+	transform: translate3d(100%, 0, 0) rotateY(90deg) !important;
+	transform-origin: 0% 50% !important;
+	opacity: 0.5 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.cube-from-prev {
+	transform: translate3d(-100%, 0, 0) rotateY(-90deg) !important;
+	transform-origin: 100% 50% !important;
+	opacity: 0.5 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.cube-to-next {
+	transform: translate3d(-100%, 0, 0) rotateY(-90deg) !important;
+	transform-origin: 100% 50% !important;
+	opacity: 0.5 !important;
+	z-index: 1;
+}
+
+.vybog-slide.cube-to-prev {
+	transform: translate3d(100%, 0, 0) rotateY(90deg) !important;
+	transform-origin: 0% 50% !important;
+	opacity: 0.5 !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-cube.is-active {
+	transform: translate3d(0, 0, 0) rotateY(0deg) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+/* 9. Rotate & Scale transition */
+.vybog-slide.transition-rotate {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, ease-out), opacity var(--vybog-trans-dur, 0.6s) ease;
+}
+
+.vybog-slide.rotate-from-next {
+	transform: rotate(-15deg) scale(0.85) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.rotate-from-prev {
+	transform: rotate(15deg) scale(0.85) !important;
+	opacity: 0 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.rotate-to-next {
+	transform: rotate(15deg) scale(1.1) !important;
+	opacity: 0 !important;
+	z-index: 1;
+}
+
+.vybog-slide.rotate-to-prev {
+	transform: rotate(-15deg) scale(1.1) !important;
+	opacity: 0 !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-rotate.is-active {
+	transform: rotate(0deg) scale(1) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+/* 10. Skew & Slide transition */
+.vybog-slide.transition-skew {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, cubic-bezier(0.25, 1, 0.5, 1)), opacity var(--vybog-trans-dur, 0.6s) ease;
+}
+
+.vybog-slide.skew-from-next {
+	transform: translate3d(100%, 0, 0) skewX(-15deg) !important;
+	opacity: 0.8 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.skew-from-prev {
+	transform: translate3d(-100%, 0, 0) skewX(15deg) !important;
+	opacity: 0.8 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+.vybog-slide.skew-to-next {
+	transform: translate3d(-100%, 0, 0) skewX(15deg) !important;
+	opacity: 0.8 !important;
+	z-index: 1;
+}
+
+.vybog-slide.skew-to-prev {
+	transform: translate3d(100%, 0, 0) skewX(-15deg) !important;
+	opacity: 0.8 !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-skew.is-active {
+	transform: translate3d(0, 0, 0) skewX(0deg) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 2;
+}
+
+/* 11. Parallax Depth Slide transition */
+.vybog-slide.transition-parallax {
+	transition: transform var(--vybog-trans-dur, 0.6s) var(--vybog-trans-ease, cubic-bezier(0.25, 1, 0.5, 1)), opacity var(--vybog-trans-dur, 0.6s) ease;
+}
+
+.vybog-slide.parallax-from-next {
+	transform: translate3d(100%, 0, 0) !important;
+	box-shadow: -15px 0 35px rgba(0, 0, 0, 0.5);
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 3;
+}
+
+.vybog-slide.parallax-from-prev {
+	transform: translate3d(-100%, 0, 0) !important;
+	box-shadow: 15px 0 35px rgba(0, 0, 0, 0.5);
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 3;
+}
+
+.vybog-slide.parallax-to-next {
+	transform: scale(0.92) !important;
+	opacity: 0.35 !important;
+	z-index: 1;
+}
+
+.vybog-slide.parallax-to-prev {
+	transform: scale(0.92) !important;
+	opacity: 0.35 !important;
+	z-index: 1;
+}
+
+.vybog-slide.transition-parallax.is-active {
+	transform: translate3d(0, 0, 0) scale(1) !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	z-index: 3;
+}
+/* ===== Layers ===== */
+.vybog-layer {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	transition-property: opacity, transform;
+	box-sizing: border-box;
+	max-width: 95%;
+	will-change: opacity, transform;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+}
+
+.vybog-layer--text,
+.vybog-layer--richtext,
+.vybog-layer[style*="width:"] {
+	white-space: normal !important;
+	word-break: normal;
+	overflow-wrap: break-word;
+	box-sizing: border-box;
+}
+
+.vybog-layer--richtext *,
+.vybog-layer[style*="width:"] * {
+	white-space: normal !important;
+	word-break: normal;
+	overflow-wrap: break-word;
+	box-sizing: border-box;
+}
+
+.vybog-layer--richtext h1,
+.vybog-layer--richtext h2,
+.vybog-layer--richtext h3,
+.vybog-layer--richtext h4,
+.vybog-layer--richtext h5,
+.vybog-layer--richtext h6 {
+	margin-top: 0;
+	margin-bottom: 0.25em;
+	line-height: 1.2;
+}
+
+.vybog-layer--richtext p {
+	margin-top: 0;
+	margin-bottom: 0.5em;
+	line-height: inherit;
+}
+
+.vybog-layer--richtext p:last-child,
+.vybog-layer--richtext div:last-child {
+	margin-bottom: 0;
+}
+
+.vybog-container-submodule h1,
+.vybog-container-submodule h2,
+.vybog-container-submodule h3,
+.vybog-container-submodule h4,
+.vybog-container-submodule h5,
+.vybog-container-submodule h6 {
+	margin-top: 0;
+	margin-bottom: 0.25em;
+	line-height: 1.2;
+}
+
+.vybog-container-submodule p {
+	margin-top: 0;
+	margin-bottom: 0.5em;
+	line-height: inherit;
+}
+
+.vybog-container-submodule p:last-child,
+.vybog-container-submodule div:last-child {
+	margin-bottom: 0;
+}
+
+/* Theme heading/link rules must not replace a text layer's saved colour. */
+.vybog-layer--text {
+	word-break: normal;
+	overflow-wrap: break-word;
+}
+
+.vybog-layer--text h1,
+.vybog-layer--text h2,
+.vybog-layer--text h3,
+.vybog-layer--text h4,
+.vybog-layer--text h5,
+.vybog-layer--text h6,
+.vybog-layer--text div,
+.vybog-layer--text p,
+.vybog-layer--text strong,
+.vybog-layer--text b,
+.vybog-layer--text a {
+	color: inherit !important;
+	font-size: inherit !important;
+	line-height: inherit !important;
+	word-break: normal;
+	overflow-wrap: break-word;
+}
+
+.vybog-layer--richtext h1:not([style*="color"]),
+.vybog-layer--richtext h2:not([style*="color"]),
+.vybog-layer--richtext h3:not([style*="color"]),
+.vybog-layer--richtext h4:not([style*="color"]),
+.vybog-layer--richtext h5:not([style*="color"]),
+.vybog-layer--richtext h6:not([style*="color"]),
+.vybog-layer--richtext p:not([style*="color"]),
+.vybog-layer--richtext div:not([style*="color"]),
+.vybog-layer--richtext blockquote:not([style*="color"]),
+.vybog-layer--richtext a,
+.vybog-layer--text a,
+.vybog-container-submodule a {
+	pointer-events: auto !important;
+	cursor: pointer;
+}
+
+.vybog-layer--richtext a:not([style*="color"]) {
+	color: inherit !important;
+	text-decoration: underline;
+}
+
+.vybog-layer--hidden-responsive {
+	display: none !important;
+}
+
+.vybog-layer.is-hidden {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.vybog-layer.is-visible {
+	opacity: 1;
+}
+
+/* Entrance directions — combined with the transform origin of translate(-50%,-50%) */
+.vybog-layer.vybog-anim-fade.is-hidden {
+	opacity: 0;
+}
+
+.vybog-layer.vybog-anim-slide-left.is-hidden {
+	transform: translate(calc(-50% - 60px), -50%);
+	opacity: 0;
+}
+
+.vybog-layer.vybog-anim-slide-left.is-visible {
+	transform: translate(-50%, -50%);
+}
+
+.vybog-layer.vybog-anim-slide-right.is-hidden {
+	transform: translate(calc(-50% + 60px), -50%);
+	opacity: 0;
+}
+
+.vybog-layer.vybog-anim-slide-right.is-visible {
+	transform: translate(-50%, -50%);
+}
+
+.vybog-layer.vybog-anim-slide-up.is-hidden {
+	transform: translate(-50%, calc(-50% + 60px));
+	opacity: 0;
+}
+
+.vybog-layer.vybog-anim-slide-up.is-visible {
+	transform: translate(-50%, -50%);
+}
+
+.vybog-layer.vybog-anim-slide-down.is-hidden {
+	transform: translate(-50%, calc(-50% - 60px));
+	opacity: 0;
+}
+
+.vybog-layer.vybog-anim-slide-down.is-visible {
+	transform: translate(-50%, -50%);
+}
+
+.vybog-layer.vybog-anim-zoom.is-hidden {
+	transform: translate(-50%, -50%) scale(0.6);
+	opacity: 0;
+}
+
+.vybog-layer.vybog-anim-zoom.is-visible {
+	transform: translate(-50%, -50%) scale(1);
+}
+
+.vybog-layer.vybog-anim-none.is-hidden {
+	opacity: 1;
+}
+
+.vybog-layer__button {
+	display: inline-block;
+	padding: calc(12px * var(--vybog-layout-scale, 1)) calc(28px * var(--vybog-layout-scale, 1));
+	border-radius: 4px;
+	text-decoration: none;
+	background: var(--vybog-btn-active-bg, var(--vybog-btn-bg, #2563eb));
+	color: var(--vybog-btn-active-color, var(--vybog-btn-color, #fff)) !important;
+	box-sizing: border-box;
+	transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+}
+.vybog-layer__button:hover,
+.vybog-layer__button:focus-visible {
+	--vybog-btn-active-bg: var(--vybog-btn-hover-bg, var(--vybog-btn-bg, #2563eb));
+	--vybog-btn-active-color: var(--vybog-btn-hover-color, var(--vybog-btn-color, #fff));
+	--vybog-btn-active-border: var(--vybog-btn-hover-border, var(--vybog-btn-border-color, transparent));
+	background: var(--vybog-btn-hover-bg, var(--vybog-btn-bg, #2563eb)) !important;
+	color: var(--vybog-btn-hover-color, var(--vybog-btn-color, #fff)) !important;
+	border-color: var(--vybog-btn-hover-border, var(--vybog-btn-border-color, transparent)) !important;
+}
+
+/* ===== Nav arrows ===== */
+.vybog-nav {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 20;
+	background: rgba(0, 0, 0, 0.35);
+	color: #fff;
+	border: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	cursor: pointer;
+	font-size: 16px;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	pointer-events: auto;
+	user-select: none;
+	-webkit-user-select: none;
+	transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.vybog-nav:hover {
+	background: rgba(0, 0, 0, 0.7);
+	transform: translateY(-50%) scale(1.08);
+}
+
+.vybog-nav:active {
+	transform: translateY(-50%) scale(0.95);
+}
+
+.vybog-nav--prev {
+	left: 16px;
+}
+
+.vybog-nav--next {
+	right: 16px;
+}
+
+/* ===== Bullets ===== */
+.vybog-bullets {
+	position: absolute;
+	bottom: 16px;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	gap: 8px;
+	z-index: 20;
+	pointer-events: auto;
+}
+
+.vybog-bullet {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.5);
+	border: none;
+	padding: 0;
+	cursor: pointer;
+	transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.vybog-bullet.is-active {
+	background: #fff;
+	transform: scale(1.2);
+}
+
+.vybog-empty-notice {
+	padding: 12px 16px;
+	background: #fff3cd;
+	border: 1px solid #ffe69c;
+	color: #664d03;
+	border-radius: 4px;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 782px) {
+	.vybog-nav {
+		width: 32px;
+		height: 32px;
+		font-size: 13px;
+	}
+}
+
+/* ===== Container Layer ===== */
+.vybog-layer--container {
+	white-space: normal !important;
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+/* ===== Shape Layer (Slider Revolution Style) ===== */
+.vybog-layer--shape {
+	max-width: 100% !important;
+	box-sizing: border-box;
+}
+.vybog-shape-el {
+	display: block;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+}
+.vybog-shape-el.has-hover:hover,
+.vybog-shape-el.has-hover:focus-visible {
+	background: var(--vybog-shape-hover-bg, var(--vybog-shape-bg, transparent)) !important;
+	border-color: var(--vybog-shape-hover-border, var(--vybog-shape-border, transparent)) !important;
+	opacity: var(--vybog-shape-hover-opacity, var(--vybog-shape-opacity, 1)) !important;
+	transform: var(--vybog-shape-transform, none) scale(var(--vybog-shape-hover-scale, 1)) !important;
+}
+.vybog-shape-el.has-hover:hover .vybog-shape-poly,
+.vybog-shape-el.has-hover:focus-visible .vybog-shape-poly {
+	fill: var(--vybog-shape-hover-bg) !important;
+	stroke: var(--vybog-shape-hover-border) !important;
+}
+
+.vybog-container-box {
+	width: 100%;
+	height: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.vybog-container-submodule {
+	box-sizing: border-box;
+}
+
+.vybog-container-submodule p:not([style*="color"]),
+.vybog-container-submodule div:not([style*="color"]),
+.vybog-container-submodule span:not([style*="color"]) {
+	color: inherit;
+}
+
+.vybog-container-submodule p:not([style*="font-size"]),
+.vybog-container-submodule div:not([style*="font-size"]) {
+	font-size: inherit;
+	line-height: inherit;
+}
+
+/* ===== Cinematic Slide Color Reveal & Layer Animations ===== */
+.vybog-slide__bg--color-reveal {
+	opacity: 0;
+	filter: grayscale(100%);
+	will-change: opacity, filter;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+}
+
+.vybog-slide.is-active .vybog-slide__bg--color-reveal,
+.vybog-slide.transition-emerge-color.is-active .vybog-slide__bg {
+	animation-name: vybogBgEmergeAndColor;
+	animation-duration: var(--vybog-color-reveal-duration, 5000ms);
+	animation-delay: var(--vybog-color-reveal-delay, 2400ms);
+	animation-timing-function: cubic-bezier(.42, 0, .25, 1);
+	animation-fill-mode: both;
+}
+
+@keyframes vybogBgEmergeAndColor {
+	0% {
+		filter: grayscale(100%);
+		opacity: 0;
+	}
+	38% {
+		filter: grayscale(100%);
+		opacity: 1;
+	}
+	62% {
+		filter: grayscale(100%);
+		opacity: 1;
+	}
+	100% {
+		filter: grayscale(0%);
+		opacity: 1;
+	}
+}
+
+/* Background Ken Burns / Zoom-In Animation */
+.vybog-slide__bg--kenburns {
+	transform-origin: var(--vybog-kb-origin, center center);
+	will-change: transform;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+	transform: translate3d(var(--vybog-kb-sx, 0), var(--vybog-kb-sy, 0), 0) scale(var(--vybog-kb-ss, 1));
+}
+
+.vybog-slide.is-active .vybog-slide__bg--kenburns {
+	animation: vybogKenBurns var(--vybog-kb-dur, 10000ms) ease-out forwards;
+}
+
+.vybog-slide.is-active .vybog-slide__bg--kenburns.vybog-slide__bg--kenburns-loop {
+	animation: vybogKenBurns var(--vybog-kb-dur, 10000ms) ease-in-out infinite alternate;
+}
+
+.vybog-slide.is-active .vybog-slide__bg--color-reveal.vybog-slide__bg--kenburns {
+	animation-name: vybogBgEmergeAndColor, vybogKenBurns;
+	animation-duration: var(--vybog-color-reveal-duration, 5000ms), var(--vybog-kb-dur, 10000ms);
+	animation-delay: var(--vybog-color-reveal-delay, 2400ms), 0ms;
+	animation-timing-function: cubic-bezier(.42, 0, .25, 1), ease-out;
+	animation-fill-mode: both, forwards;
+}
+
+@keyframes vybogKenBurns {
+	0% {
+		transform: translate3d(var(--vybog-kb-sx, 0), var(--vybog-kb-sy, 0), 0) scale(var(--vybog-kb-ss, 1));
+	}
+	100% {
+		transform: translate3d(var(--vybog-kb-ex, 0), var(--vybog-kb-ey, 0), 0) scale(var(--vybog-kb-se, 1.15));
+	}
+}
+
+/* Layer Animation: Fade Out After Delay (for subtext / secondary logos) */
+.vybog-layer.vybog-anim-fade-out-delayed {
+	opacity: 1;
+}
+
+.vybog-layer.vybog-anim-fade-out-delayed.is-visible {
+	animation: vybogFadeOutDelayed var(--vybog-fadeout-duration, 1500ms) ease var(--vybog-fadeout-delay, 1500ms) both !important;
+	pointer-events: none;
+}
+
+@keyframes vybogFadeOutDelayed {
+	0% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+/* Layer Animation: Grayscale to Color Reveal (for images, badges, logos) */
+.vybog-anim-grayscale-to-color.is-visible {
+	animation: vybogGrayscaleToColor 4s cubic-bezier(.42, 0, .25, 1) 0.5s forwards !important;
+}
+
+@keyframes vybogGrayscaleToColor {
+	0% {
+		filter: grayscale(100%);
+		opacity: 0.3;
+	}
+	35% {
+		filter: grayscale(100%);
+		opacity: 1;
+	}
+	100% {
+		filter: grayscale(0%);
+		opacity: 1;
+	}
+}
+
+.vybog-reveal-logo-base,
+.vybog-reveal-logo-overlay {
+	pointer-events: none;
+}
+
+.vybog-reveal-skip-btn {
+	z-index: 25 !important;
+	pointer-events: auto !important;
+}
+
+.vybog-reveal-skip-btn .vybog-layer__button {
+	text-transform: uppercase;
+	border-bottom: 3px solid var(--vybog-btn-active-border, #282828) !important;
+	pointer-events: auto !important;
+	cursor: pointer !important;
+}
+.vybog-reveal-skip-btn .vybog-layer__button:hover,
+.vybog-reveal-skip-btn .vybog-layer__button:focus-visible {
+	border-bottom-color: var(--vybog-btn-hover-border, #282828) !important;
+}
+
+/* ===== Responsive Adaptations: Mobile, Tablet & Notebook Screensizes ===== */
+@media (max-width: 479px) {
+	.vybog-slider__stage {
+		width: 100% !important;
+	}
+	.vybog-nav {
+		width: 32px;
+		height: 32px;
+		font-size: 13px;
+	}
+	.vybog-nav--prev { left: 8px; }
+	.vybog-nav--next { right: 8px; }
+	.vybog-bullets { bottom: 10px; }
+	.vybog-layer {
+		max-width: 92% !important;
+		box-sizing: border-box !important;
+	}
+	.vybog-layer--shape {
+		max-width: 100% !important;
+	}
+	.vybog-layer--text,
+	.vybog-layer--richtext {
+		white-space: normal !important;
+		word-break: normal !important;
+		overflow-wrap: break-word !important;
+	}
+	.vybog-layer--container {
+		max-width: 94% !important;
+	}
+	.vybog-container-box {
+		max-width: 100% !important;
+		box-sizing: border-box !important;
+	}
+	.vybog-container-submodule {
+		min-width: 0 !important;
+		max-width: 100% !important;
+		box-sizing: border-box !important;
+	}
+	.vybog-container-submodule .vybog-richtext-module,
+	.vybog-container-submodule p,
+	.vybog-container-submodule h1,
+	.vybog-container-submodule h2,
+	.vybog-container-submodule h3,
+	.vybog-container-submodule h4,
+	.vybog-container-submodule h5,
+	.vybog-container-submodule h6 {
+		word-break: normal !important;
+		overflow-wrap: break-word !important;
+		white-space: normal !important;
+	}
+}
+
+@media (min-width: 480px) and (max-width: 777px) {
+	.vybog-slider__stage {
+		width: 100% !important;
+	}
+	.vybog-layer {
+		max-width: 94% !important;
+		box-sizing: border-box !important;
+	}
+	.vybog-layer--text,
+	.vybog-layer--richtext {
+		white-space: normal !important;
+		word-break: normal !important;
+		overflow-wrap: break-word !important;
+	}
+	.vybog-layer--container {
+		max-width: 95% !important;
+	}
+	.vybog-container-box {
+		max-width: 100% !important;
+		flex-wrap: wrap !important;
+	}
+}
+
+@media (min-width: 778px) and (max-width: 1024px) {
+	.vybog-slider__stage {
+		width: 100% !important;
+	}
+	.vybog-layer {
+		max-width: 95% !important;
+		box-sizing: border-box !important;
+	}
+	.vybog-layer--container {
+		max-width: 96% !important;
+	}
+	.vybog-container-box {
+		max-width: 100% !important;
+	}
+}
