@@ -1,18 +1,137 @@
-name: Build Plugin Release Zip
+name: Auto Bump & Publish Release
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  build-zip:
+  auto-release:
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore: bump version to')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine & apply version bump
+        id: version
+        shell: python3 {0}
+        run: |
+          import os
+          import re
+          import subprocess
+
+          def read_raw(path):
+              with open(path, 'rb') as f:
+                  return f.read().decode('utf-8')
+
+          def write_raw(path, text):
+              with open(path, 'wb') as f:
+                  f.write(text.encode('utf-8'))
+
+          def extract_version(php_text):
+              m = re.search(r"define\(\s*'VYBOG_SLIDER_VERSION'\s*,\s*'([^']+)'\s*\)", php_text)
+              if not m:
+                  raise RuntimeError("Could not find VYBOG_SLIDER_VERSION in vybog-slider.php")
+              return m.group(1).strip()
+
+          php_text = read_raw('vybog-slider.php')
+          current_ver = extract_version(php_text)
+
+          # Check if the user manually changed VYBOG_SLIDER_VERSION in this push.
+          manual_bump = False
+          prev = subprocess.run(
+              ['git', 'show', 'HEAD~1:vybog-slider.php'],
+              capture_output=True, text=True
+          )
+          if prev.returncode == 0:
+              try:
+                  prev_ver = extract_version(prev.stdout)
+                  if prev_ver != current_ver:
+                      manual_bump = True
+              except RuntimeError:
+                  pass
+
+          existing_tags = set(
+              subprocess.check_output(['git', 'tag', '-l'], text=True).splitlines()
+          )
+
+          def bump_patch(ver):
+              parts = [int(p) for p in ver.split('.')]
+              if len(parts) < 3:
+                  parts.append(1)
+              else:
+                  parts[-1] += 1
+              return '.'.join(str(p) for p in parts)
+
+          if manual_bump and current_ver not in existing_tags and f"v{current_ver}" not in existing_tags:
+              new_ver = current_ver
+              needs_commit = False
+          else:
+              new_ver = bump_patch(current_ver)
+              while new_ver in existing_tags or f"v{new_ver}" in existing_tags:
+                  new_ver = bump_patch(new_ver)
+              needs_commit = True
+
+          commit_subject = subprocess.check_output(
+              ['git', 'log', '-1', '--pretty=%s'], text=True
+          ).strip()
+
+          if needs_commit:
+              php_text = re.sub(
+                  r"(\*\s*Version:\s*)([^\r\n]+)",
+                  lambda m: m.group(1) + new_ver,
+                  php_text,
+                  count=1,
+              )
+              php_text = re.sub(
+                  r"(define\(\s*'VYBOG_SLIDER_VERSION'\s*,\s*')([^']+)('\s*\))",
+                  lambda m: m.group(1) + new_ver + m.group(3),
+                  php_text,
+                  count=1,
+              )
+              write_raw('vybog-slider.php', php_text)
+
+              readme_text = read_raw('readme.txt')
+              readme_text = re.sub(
+                  r"(Stable tag:\s*)([^\r\n]+)",
+                  lambda m: m.group(1) + new_ver,
+                  readme_text,
+                  count=1,
+              )
+              nl = '\r\n' if '\r\n' in readme_text else '\n'
+              changelog_entry = f"== Changelog =={nl}{nl}= {new_ver} ={nl}* {commit_subject}{nl}"
+              readme_text = re.sub(
+                  r"== Changelog ==(?:\r?\n)+",
+                  changelog_entry + nl,
+                  readme_text,
+                  count=1,
+              )
+              write_raw('readme.txt', readme_text)
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f"new_ver={new_ver}\n")
+              out.write(f"needs_commit={'true' if needs_commit else 'false'}\n")
+              out.write(f"notes={commit_subject}\n")
+
+      - name: Commit & push bumped version
+        if: steps.version.outputs.needs_commit == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vybog-slider.php readme.txt
+          git commit -m "chore: bump version to ${{ steps.version.outputs.new_ver }} [skip ci]"
+          git push origin HEAD:main
 
       - name: Package vybog-slider.zip
         run: |
@@ -27,8 +146,14 @@ jobs:
           cd /tmp/build
           zip -r "${{ github.workspace }}/vybog-slider.zip" vybog-slider
 
-      - name: Upload vybog-slider.zip to Release
+      - name: Create GitHub Release with vybog-slider.zip
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_NOTES: ${{ steps.version.outputs.notes }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" vybog-slider.zip --clobber
+          TARGET_SHA="$(git rev-parse HEAD)"
+          gh release create "${{ steps.version.outputs.new_ver }}" \
+            vybog-slider.zip \
+            --target "$TARGET_SHA" \
+            --title "Vybog Slider ${{ steps.version.outputs.new_ver }}" \
+            --notes "$RELEASE_NOTES"
