@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: "release-${{ github.ref }}"
   cancel-in-progress: false
 
 permissions:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   auto-release:
-    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore: bump version to')
+    if: "github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore: bump version to')"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,7 +25,7 @@ jobs:
 
       - name: Determine & apply version bump
         id: version
-        shell: python3 {0}
+        shell: "python3 {0}"
         run: |
           import os
           import re
@@ -125,7 +125,7 @@ jobs:
               out.write(f"notes={commit_subject}\n")
 
       - name: Commit & push bumped version
-        if: steps.version.outputs.needs_commit == 'true'
+        if: "steps.version.outputs.needs_commit == 'true'"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
