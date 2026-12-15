@@ -13,25 +13,59 @@ class Vybog_Updater {
 
 	const GITHUB_REPO     = 'SrinikethanE/Vybog-slider';
 	const CACHE_KEY       = 'vybog_slider_github_release';
-	const CACHE_TTL       = 43200; // 12 hours.
-	const ERROR_CACHE_TTL = 900;   // 15 minutes on transient API failure.
+	const CACHE_TTL       = 60;  // 1 minute for fast dashboard detection.
+	const ERROR_CACHE_TTL = 60;  // 1 minute on transient API failure.
 
 	public static function init() {
 		add_filter( 'pre_set_site_transient_update_plugins', array( __CLASS__, 'check_for_update' ) );
+		add_filter( 'site_transient_update_plugins', array( __CLASS__, 'inject_cached_update' ) );
 		add_filter( 'plugins_api', array( __CLASS__, 'plugin_info' ), 20, 3 );
 		add_filter( 'upgrader_source_selection', array( __CLASS__, 'fix_source_folder' ), 10, 4 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'purge_cache' ), 10, 2 );
-		add_action( 'load-update-core.php', array( __CLASS__, 'maybe_force_refresh' ) );
-		add_action( 'load-plugins.php', array( __CLASS__, 'maybe_force_refresh' ) );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_refresh_on_admin_screen' ) );
 	}
 
 	/**
-	 * Clear cached GitHub release info when the user explicitly clicks "Check again".
+	 * Refresh the cached GitHub release right before Dashboard, Plugins, or Updates render
+	 * (throttled by CACHE_TTL, or immediately when "Check again" sets force-check=1).
 	 */
-	public static function maybe_force_refresh() {
+	public static function maybe_refresh_on_admin_screen() {
+		if ( wp_doing_ajax() ) {
+			return;
+		}
+
+		global $pagenow;
+		$watch_screens = array( 'index.php', 'plugins.php', 'update-core.php' );
+		if ( empty( $pagenow ) || ! in_array( $pagenow, $watch_screens, true ) ) {
+			return;
+		}
+
 		if ( ! empty( $_GET['force-check'] ) ) {
 			delete_site_transient( self::CACHE_KEY );
 		}
+
+		self::get_latest_release();
+	}
+
+	/**
+	 * Inject cached GitHub release metadata when WordPress reads the update_plugins transient
+	 * so Dashboard badges and Plugins rows show new releases without waiting 12 hours.
+	 */
+	public static function inject_cached_update( $transient ) {
+		if ( ! is_object( $transient ) ) {
+			return $transient;
+		}
+
+		if ( ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return $transient;
+		}
+
+		$cached = get_site_transient( self::CACHE_KEY );
+		if ( ! is_array( $cached ) || ! empty( $cached['error'] ) ) {
+			return $transient;
+		}
+
+		return self::apply_release_to_transient( $transient, $cached );
 	}
 
 	/**
@@ -42,12 +76,30 @@ class Vybog_Updater {
 			return $transient;
 		}
 
+		$release = self::get_latest_release();
+		if ( ! $release ) {
+			return $transient;
+		}
+
+		return self::apply_release_to_transient( $transient, $release );
+	}
+
+	/**
+	 * Populate response or no_update on the update_plugins transient object.
+	 */
+	private static function apply_release_to_transient( $transient, $release ) {
+		if ( empty( $release['version'] ) || empty( $release['package'] ) ) {
+			return $transient;
+		}
+
 		$plugin_file = plugin_basename( VYBOG_SLIDER_FILE );
 		$plugin_slug = dirname( $plugin_file );
-		$release     = self::get_latest_release();
 
-		if ( ! $release || empty( $release['version'] ) || empty( $release['package'] ) ) {
-			return $transient;
+		if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
+			$transient->response = array();
+		}
+		if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+			$transient->no_update = array();
 		}
 
 		$update_obj = (object) array(

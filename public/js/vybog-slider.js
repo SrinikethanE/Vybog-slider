@@ -405,7 +405,12 @@
 			}
 
 			var isRichText = submod.querySelector( '.vybog-richtext-module' );
-			var textElements = isRichText ? [ isRichText ] : submod.querySelectorAll( 'h1,h2,h3,h4,h5,h6,p,div,a:not(.vybog-layer__button),span,strong,b' );
+			var isCounter  = submod.querySelector( '.vybog-counter-el' );
+			var textElements = isRichText
+				? [ isRichText ]
+				: ( isCounter
+					? submod.querySelectorAll( '.vybog-counter-number' )
+					: submod.querySelectorAll( 'h1,h2,h3,h4,h5,h6,p,div,a:not(.vybog-layer__button),span,strong,b' ) );
 			textElements.forEach( function ( textChild ) {
 				if ( textChild.getAttribute( 'data-vybog-base-fs' ) === null ) {
 					textChild.setAttribute( 'data-vybog-base-fs', textChild.style.fontSize || '' );
@@ -933,6 +938,12 @@
 			window.clearTimeout( t );
 		} );
 		this.layerTimeouts = [];
+		if ( this.counterRafs ) {
+			this.counterRafs.forEach( function ( id ) {
+				window.cancelAnimationFrame( id );
+			} );
+		}
+		this.counterRafs = [];
 	};
 
 	/**
@@ -1027,6 +1038,90 @@
 					layerEl.classList.add( 'is-visible' );
 				}, entry.delay );
 				self.layerTimeouts.push( t );
+			}
+		} );
+
+		this.animateCountersInSlide( slideEl, token );
+	};
+
+	VybogSliderInstance.prototype.formatCounterValue = function ( value, decimals, sep, prefix, suffix ) {
+		var num   = Number( value );
+		if ( ! isFinite( num ) ) num = 0;
+		var fixed = Math.abs( num ).toFixed( decimals );
+		var parts = fixed.split( '.' );
+		if ( sep ) {
+			parts[0] = parts[0].replace( /\B(?=(\d{3})+(?!\d))/g, sep );
+		}
+		var sign = num < 0 ? '-' : '';
+		return ( prefix || '' ) + sign + parts.join( '.' ) + ( suffix || '' );
+	};
+
+	VybogSliderInstance.prototype.animateCountersInSlide = function ( slideEl, token ) {
+		var self = this;
+		var counters = slideEl.querySelectorAll( '.vybog-counter-el' );
+		if ( ! counters.length ) return;
+
+		this.counterRafs = this.counterRafs || [];
+
+		counters.forEach( function ( counterEl ) {
+			var numEl = counterEl.querySelector( '.vybog-counter-number' );
+			if ( ! numEl ) return;
+
+			var startVal = parseFloat( counterEl.getAttribute( 'data-start' ) );
+			var endVal   = parseFloat( counterEl.getAttribute( 'data-end' ) );
+			if ( ! isFinite( startVal ) ) startVal = 0;
+			if ( ! isFinite( endVal ) ) endVal = 0;
+
+			var duration = Math.max( 100, parseInt( counterEl.getAttribute( 'data-duration' ), 10 ) || 2000 );
+			var decimals = Math.min( 4, Math.max( 0, parseInt( counterEl.getAttribute( 'data-decimals' ), 10 ) || 0 ) );
+			var sepAttr  = counterEl.getAttribute( 'data-separator' );
+			var sep      = sepAttr !== null ? sepAttr : ',';
+			var easing   = counterEl.getAttribute( 'data-easing' ) || 'easeOut';
+			var prefix   = counterEl.getAttribute( 'data-prefix' ) || '';
+			var suffix   = counterEl.getAttribute( 'data-suffix' ) || '';
+
+			var parentLayer = counterEl.closest ? counterEl.closest( '.vybog-layer' ) : null;
+			var delay = 0;
+			if ( parentLayer ) {
+				var rawDelay = parentLayer.getAttribute( 'data-delay' );
+				delay = ( rawDelay !== null && rawDelay !== '' ) ? ( parseInt( rawDelay, 10 ) || 0 ) : 0;
+			}
+
+			numEl.textContent = self.formatCounterValue( startVal, decimals, sep, prefix, suffix );
+
+			function startAnim() {
+				if ( self._slideAnimToken !== token ) return;
+				var startTs = null;
+
+				function ease( t ) {
+					if ( easing === 'linear' ) return t;
+					if ( easing === 'easeInOut' ) return t < 0.5 ? 2 * t * t : 1 - Math.pow( -2 * t + 2, 2 ) / 2;
+					return 1 - Math.pow( 1 - t, 3 );
+				}
+
+				function step( ts ) {
+					if ( self._slideAnimToken !== token ) return;
+					if ( ! startTs ) startTs = ts;
+					var progress = Math.min( 1, ( ts - startTs ) / duration );
+					var current  = startVal + ( endVal - startVal ) * ease( progress );
+					numEl.textContent = self.formatCounterValue( current, decimals, sep, prefix, suffix );
+					if ( progress < 1 ) {
+						var rafId = window.requestAnimationFrame( step );
+						self.counterRafs.push( rafId );
+					} else {
+						numEl.textContent = self.formatCounterValue( endVal, decimals, sep, prefix, suffix );
+					}
+				}
+
+				var rafId = window.requestAnimationFrame( step );
+				self.counterRafs.push( rafId );
+			}
+
+			if ( delay > 0 ) {
+				var t = window.setTimeout( startAnim, delay );
+				self.layerTimeouts.push( t );
+			} else {
+				startAnim();
 			}
 		} );
 	};

@@ -74,6 +74,10 @@ $shortcode    = '[vybog_slider id="' . $slider_id . '"]';
 							<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="12" rx="1.5"/></svg>
 							<?php esc_html_e( 'Shape', 'vybog-slider' ); ?>
 						</button>
+						<button class="vybog-dropdown-item vybog-add-layer" data-layer-type="counter">
+							<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M6.5 12V8l-1.5 1M10 12h3m-3-2.2c0-.9.7-1.6 1.5-1.6s1.5.6 1.5 1.4c0 .7-.5 1.2-1.5 1.8L10 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							<?php esc_html_e( 'Counter', 'vybog-slider' ); ?>
+						</button>
 						<button class="vybog-dropdown-item vybog-add-layer" data-layer-type="container">
 							<svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="3" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="5" width="5" height="10" rx="1"/><rect x="11" y="5" width="5" height="10" rx="1"/></svg>
 							<?php esc_html_e( 'Container', 'vybog-slider' ); ?>

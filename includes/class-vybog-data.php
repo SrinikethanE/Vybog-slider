@@ -326,7 +326,7 @@ class Vybog_Data {
 			$layer = array();
 		}
 
-		$type = isset( $layer['type'] ) && in_array( $layer['type'], array( 'text', 'richtext', 'image', 'button', 'shape', 'video', 'container' ), true )
+		$type = isset( $layer['type'] ) && in_array( $layer['type'], array( 'text', 'richtext', 'image', 'button', 'shape', 'video', 'counter', 'container' ), true )
 			? $layer['type']
 			: 'text';
 
@@ -413,6 +413,10 @@ class Vybog_Data {
 			$clean['shapeProps'] = self::sanitize_shape_props( isset( $layer['shapeProps'] ) ? $layer['shapeProps'] : array() );
 		}
 
+		if ( 'counter' === $type || ! empty( $layer['counterProps'] ) ) {
+			$clean['counterProps'] = self::sanitize_counter_props( isset( $layer['counterProps'] ) ? $layer['counterProps'] : array() );
+		}
+
 		if ( 'container' === $type ) {
 			$cp = isset( $layer['containerProps'] ) && is_array( $layer['containerProps'] ) ? $layer['containerProps'] : array();
 			$clean['containerProps'] = array(
@@ -494,6 +498,37 @@ class Vybog_Data {
 			'hoverScale'        => isset( $sp['hoverScale'] ) ? min( 2.0, max( 0.5, floatval( $sp['hoverScale'] ) ) ) : 1.0,
 			'hoverOpacity'      => isset( $sp['hoverOpacity'] ) ? min( 100, max( 0, absint( $sp['hoverOpacity'] ) ) ) : 100,
 			'hoverDuration'     => isset( $sp['hoverDuration'] ) ? min( 3000, max( 0, absint( $sp['hoverDuration'] ) ) ) : 300,
+		);
+	}
+
+	private static function sanitize_counter_props( $cp ) {
+		if ( ! is_array( $cp ) ) {
+			$cp = array();
+		}
+
+		$valid_separators = array( '', ',', '.', ' ' );
+		$valid_easings    = array( 'easeOut', 'linear', 'easeInOut' );
+		$valid_positions  = array( 'bottom', 'top' );
+
+		$separator = isset( $cp['separator'] ) ? strval( $cp['separator'] ) : ',';
+		if ( ! in_array( $separator, $valid_separators, true ) ) {
+			$separator = ',';
+		}
+
+		return array(
+			'startValue'    => isset( $cp['startValue'] ) && is_numeric( $cp['startValue'] ) ? floatval( $cp['startValue'] ) : 0,
+			'endValue'      => isset( $cp['endValue'] ) && is_numeric( $cp['endValue'] ) ? floatval( $cp['endValue'] ) : 1000,
+			'duration'      => isset( $cp['duration'] ) ? min( 20000, max( 100, absint( $cp['duration'] ) ) ) : 2000,
+			'decimals'      => isset( $cp['decimals'] ) ? min( 4, max( 0, absint( $cp['decimals'] ) ) ) : 0,
+			'separator'     => $separator,
+			'easing'        => ( isset( $cp['easing'] ) && in_array( $cp['easing'], $valid_easings, true ) ) ? $cp['easing'] : 'easeOut',
+			'prefix'        => isset( $cp['prefix'] ) ? sanitize_text_field( $cp['prefix'] ) : '',
+			'suffix'        => isset( $cp['suffix'] ) ? sanitize_text_field( $cp['suffix'] ) : '+',
+			'title'         => isset( $cp['title'] ) ? sanitize_text_field( $cp['title'] ) : '',
+			'titlePosition' => ( isset( $cp['titlePosition'] ) && in_array( $cp['titlePosition'], $valid_positions, true ) ) ? $cp['titlePosition'] : 'bottom',
+			'titleSize'     => isset( $cp['titleSize'] ) ? min( 120, max( 8, absint( $cp['titleSize'] ) ) ) : 16,
+			'titleColor'    => ! empty( $cp['titleColor'] ) ? self::sanitize_color( $cp['titleColor'] ) : '#cbd5e1',
+			'gap'           => isset( $cp['gap'] ) ? min( 100, max( 0, absint( $cp['gap'] ) ) ) : 6,
 		);
 	}
 

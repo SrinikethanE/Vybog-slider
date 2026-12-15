@@ -352,7 +352,7 @@ class Vybog_Renderer {
 		$text_decor_css  = ! empty( $layer['style']['textDecoration'] ) ? 'text-decoration:' . esc_attr( $layer['style']['textDecoration'] ) . ';' : '';
 		$text_trans_css  = ! empty( $layer['style']['textTransform'] ) ? 'text-transform:' . esc_attr( $layer['style']['textTransform'] ) . ';' : '';
 		$letter_sp_css   = ! empty( $layer['style']['letterSpacing'] ) ? 'letter-spacing:' . esc_attr( $layer['style']['letterSpacing'] ) . ';' : '';
-		$font_family_css = ( ( 'text' === $layer_type || 'richtext' === $layer_type ) && ! empty( $layer['style']['fontFamily'] ) ) ? 'font-family:' . esc_attr( $layer['style']['fontFamily'] ) . ';' : '';
+		$font_family_css = ( ( 'text' === $layer_type || 'richtext' === $layer_type || 'counter' === $layer_type ) && ! empty( $layer['style']['fontFamily'] ) ) ? 'font-family:' . esc_attr( $layer['style']['fontFamily'] ) . ';' : '';
 
 		$h_val = ! empty( $layer['style']['height'] ) ? trim( strval( $layer['style']['height'] ) ) : '';
 		$h_css = '';
@@ -604,6 +604,10 @@ class Vybog_Renderer {
 				$inner = self::render_shape_inner( $layer, false );
 				break;
 
+			case 'counter':
+				$inner = self::render_counter_inner( $layer, false );
+				break;
+
 			case 'richtext':
 				$text_content = Vybog_Data::normalize_content( $layer['content'] ?? '' );
 				$text_content = wp_kses_post( $text_content );
@@ -744,6 +748,10 @@ class Vybog_Renderer {
 				$m_inner = self::render_shape_inner( $mod, true );
 				break;
 
+			case 'counter':
+				$m_inner = self::render_counter_inner( $mod, true );
+				break;
+
 			case 'richtext':
 				$text_content = Vybog_Data::normalize_content( $mod['content'] ?? '' );
 				$text_content = wp_kses_post( $text_content );
@@ -871,13 +879,13 @@ class Vybog_Renderer {
 			}
 			foreach ( $slide['layers'] as $layer ) {
 				$l_type = $layer['type'] ?? '';
-				if ( ( 'text' === $l_type || 'richtext' === $l_type || 'button' === $l_type ) && ! empty( $layer['style']['fontFamily'] ) ) {
+				if ( ( 'text' === $l_type || 'richtext' === $l_type || 'button' === $l_type || 'counter' === $l_type ) && ! empty( $layer['style']['fontFamily'] ) ) {
 					$fonts[] = $layer['style']['fontFamily'];
 				}
 				if ( 'container' === $l_type && ! empty( $layer['modules'] ) && is_array( $layer['modules'] ) ) {
 					foreach ( $layer['modules'] as $mod ) {
 						$m_type = $mod['type'] ?? '';
-						if ( ( 'text' === $m_type || 'richtext' === $m_type || 'button' === $m_type ) && ! empty( $mod['style']['fontFamily'] ) ) {
+						if ( ( 'text' === $m_type || 'richtext' === $m_type || 'button' === $m_type || 'counter' === $m_type ) && ! empty( $mod['style']['fontFamily'] ) ) {
 							$fonts[] = $mod['style']['fontFamily'];
 						}
 					}
@@ -1132,6 +1140,99 @@ class Vybog_Renderer {
 		);
 	}
 
+	private static function format_counter_number( $value, $decimals, $separator, $prefix, $suffix ) {
+		$num       = is_numeric( $value ) ? floatval( $value ) : 0;
+		$sign      = $num < 0 ? '-' : '';
+		$formatted = number_format( abs( $num ), $decimals, '.', $separator );
+		return $prefix . $sign . $formatted . $suffix;
+	}
+
+	private static function render_counter_inner( $item, $is_sub_module = false ) {
+		$cp             = isset( $item['counterProps'] ) && is_array( $item['counterProps'] ) ? $item['counterProps'] : array();
+		$start_val      = isset( $cp['startValue'] ) && is_numeric( $cp['startValue'] ) ? floatval( $cp['startValue'] ) : 0;
+		$end_val        = isset( $cp['endValue'] ) && is_numeric( $cp['endValue'] ) ? floatval( $cp['endValue'] ) : 1000;
+		$duration       = isset( $cp['duration'] ) ? min( 20000, max( 100, absint( $cp['duration'] ) ) ) : 2000;
+		$decimals       = isset( $cp['decimals'] ) ? min( 4, max( 0, absint( $cp['decimals'] ) ) ) : 0;
+		$separator      = isset( $cp['separator'] ) ? strval( $cp['separator'] ) : ',';
+		$easing         = ! empty( $cp['easing'] ) ? $cp['easing'] : 'easeOut';
+		$prefix         = isset( $cp['prefix'] ) ? strval( $cp['prefix'] ) : '';
+		$suffix         = isset( $cp['suffix'] ) ? strval( $cp['suffix'] ) : '+';
+		$title          = isset( $cp['title'] ) ? trim( strval( $cp['title'] ) ) : '';
+		$title_pos      = ( ! empty( $cp['titlePosition'] ) && 'top' === $cp['titlePosition'] ) ? 'top' : 'bottom';
+		$title_size     = isset( $cp['titleSize'] ) ? min( 120, max( 8, absint( $cp['titleSize'] ) ) ) : 16;
+		$title_color    = ! empty( $cp['titleColor'] ) ? $cp['titleColor'] : '#cbd5e1';
+		$gap            = isset( $cp['gap'] ) ? min( 100, max( 0, absint( $cp['gap'] ) ) ) : 6;
+
+		$style          = isset( $item['style'] ) && is_array( $item['style'] ) ? $item['style'] : array();
+		$color          = ! empty( $style['color'] ) ? $style['color'] : '#ffffff';
+		$weight         = ! empty( $style['weight'] ) ? $style['weight'] : '700';
+		$line_height    = ! empty( $style['lineHeight'] ) ? $style['lineHeight'] : 1.1;
+		$text_align     = ! empty( $style['textAlign'] ) ? $style['textAlign'] : 'center';
+		$align_flex     = 'left' === $text_align ? 'flex-start' : ( 'right' === $text_align ? 'flex-end' : 'center' );
+		$font_family    = ! empty( $style['fontFamily'] ) ? 'font-family:' . esc_attr( $style['fontFamily'] ) . ';' : '';
+		$letter_spacing = ! empty( $style['letterSpacing'] ) ? 'letter-spacing:' . esc_attr( is_numeric( $style['letterSpacing'] ) ? $style['letterSpacing'] . 'px' : $style['letterSpacing'] ) . ';' : '';
+
+		$wrap_style = sprintf(
+			'display:flex;flex-direction:column;align-items:%s;text-align:%s;gap:%dpx;%s',
+			esc_attr( $align_flex ),
+			esc_attr( $text_align ),
+			$gap,
+			$font_family
+		);
+
+		$num_fs_css = $is_sub_module
+			? 'font-size:' . absint( ! empty( $style['fontSize'] ) ? $style['fontSize'] : 36 ) . 'px;'
+			: 'font-size:inherit;';
+
+		$num_style = sprintf(
+			'%sfont-weight:%s;line-height:%s;color:%s;%s',
+			$num_fs_css,
+			esc_attr( $weight ),
+			esc_attr( $line_height ),
+			esc_attr( $color ),
+			$letter_spacing
+		);
+
+		$start_text = self::format_counter_number( $start_val, $decimals, $separator, $prefix, $suffix );
+		$end_text   = self::format_counter_number( $end_val, $decimals, $separator, $prefix, $suffix );
+		$aria_label = trim( $end_text . ( $title ? ' ' . $title : '' ) );
+
+		$num_html = sprintf(
+			'<span class="vybog-counter-number" style="%s" aria-label="%s">%s</span>',
+			esc_attr( $num_style ),
+			esc_attr( $aria_label ),
+			esc_html( $start_text )
+		);
+
+		$title_html = '';
+		if ( '' !== $title ) {
+			$title_html = sprintf(
+				'<span class="vybog-counter-title" style="font-size:%dpx;color:%s;font-weight:500;">%s</span>',
+				$title_size,
+				esc_attr( $title_color ),
+				esc_html( $title )
+			);
+		}
+
+		$inner_html = ( 'top' === $title_pos )
+			? ( $title_html . $num_html )
+			: ( $num_html . $title_html );
+
+		return sprintf(
+			'<div class="vybog-counter-el" style="%s" data-start="%s" data-end="%s" data-duration="%d" data-decimals="%d" data-separator="%s" data-easing="%s" data-prefix="%s" data-suffix="%s">%s</div>',
+			esc_attr( $wrap_style ),
+			esc_attr( strval( $start_val ) ),
+			esc_attr( strval( $end_val ) ),
+			$duration,
+			$decimals,
+			esc_attr( $separator ),
+			esc_attr( $easing ),
+			esc_attr( $prefix ),
+			esc_attr( $suffix ),
+			$inner_html
+		);
+	}
+
 	/**
 	 * Build pre-paint CSS rules for stage aspect ratios, visibility, layout scale,
 	 * and per-layer desktop + responsive rules so mobile/tablet match JS on first paint.
@@ -1305,7 +1406,7 @@ class Vybog_Renderer {
 					} else {
 						if ( $ov && isset( $ov['fontSize'] ) && absint( $ov['fontSize'] ) > 0 ) {
 							$l_css .= 'font-size:' . absint( $ov['fontSize'] ) . 'px;';
-						} elseif ( 'desktop' !== $eff_dev && $scale < 1 && ( 'text' === $l_type || 'richtext' === $l_type ) ) {
+						} elseif ( 'desktop' !== $eff_dev && $scale < 1 && ( 'text' === $l_type || 'richtext' === $l_type || 'counter' === $l_type ) ) {
 							$l_css .= 'font-size:' . max( 14, absint( round( $base_fs * $bp['txtMul'] ) ) ) . 'px;';
 						}
 					}

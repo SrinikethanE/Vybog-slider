@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/SrinikethanE/Vybog-slider
  * Update URI:        https://github.com/SrinikethanE/Vybog-slider
  * Description:       A modern, lightweight visual slide builder for WordPress. Create responsive hero sliders, banners, and carousels with a drag-and-drop layer editor.
- * Version:           3.4
+ * Version:           3.5
  * Author:            Vybog
  * Text Domain:       vybog-slider
  * Requires at least: 5.6
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'VYBOG_SLIDER_VERSION', '3.4' );
+define( 'VYBOG_SLIDER_VERSION', '3.5' );
 define( 'VYBOG_SLIDER_FILE', __FILE__ );
 define( 'VYBOG_SLIDER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'VYBOG_SLIDER_URL', plugin_dir_url( __FILE__ ) );

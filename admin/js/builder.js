@@ -387,6 +387,24 @@
 			};
 		},
 
+		defaultCounterProps: function () {
+			return {
+				startValue:    0,
+				endValue:      1000,
+				duration:      2000,
+				decimals:      0,
+				separator:     ',',
+				easing:        'easeOut',
+				prefix:        '',
+				suffix:        '+',
+				title:         'Projects Completed',
+				titlePosition: 'bottom',
+				titleSize:     16,
+				titleColor:    '#cbd5e1',
+				gap:           6
+			};
+		},
+
 		newLayer: function ( type ) {
 			var base = {
 				id:      uid( 'layer' ),
@@ -398,11 +416,11 @@
 				style:   {
 					x:        50,
 					y:        50,
-					fontSize: type === 'button' ? 18 : 32,
+					fontSize: type === 'button' ? 18 : ( type === 'counter' ? 48 : 32 ),
 					lineHeight: 1.2,
 					color:    '#ffffff',
 					bgColor:  type === 'button' ? '#2563eb' : '',
-					weight:   '600',
+					weight:   type === 'counter' ? '700' : '600',
 					fontFamily: '',
 				},
 				anim: { in: 'fade', out: 'fade', delay: 0, duration: 600, easing: 'ease-out' },
@@ -456,6 +474,11 @@
 				base.style.width  = 300;
 				base.style.height = 200;
 				base.style.bgColor = 'rgba(255, 255, 255, 0.2)';
+			}
+
+			if ( type === 'counter' ) {
+				base.counterProps = this.defaultCounterProps();
+				base.style.textAlign = 'center';
 			}
 
 			return base;
@@ -1177,6 +1200,107 @@
 			}
 		},
 
+		formatCounterNumber: function ( value, cp ) {
+			var decimals = Math.min( 4, Math.max( 0, parseInt( cp.decimals, 10 ) || 0 ) );
+			var sep      = cp.separator !== undefined ? cp.separator : ',';
+			var num      = Number( value );
+			if ( ! isFinite( num ) ) num = 0;
+			var fixed    = Math.abs( num ).toFixed( decimals );
+			var parts    = fixed.split( '.' );
+			if ( sep ) {
+				parts[0] = parts[0].replace( /\B(?=(\d{3})+(?!\d))/g, sep );
+			}
+			var sign = num < 0 ? '-' : '';
+			return ( cp.prefix || '' ) + sign + parts.join( '.' ) + ( cp.suffix || '' );
+		},
+
+		animateCounterEl: function ( numEl, cp ) {
+			if ( ! numEl ) return;
+			if ( numEl._vybogCounterRaf ) {
+				cancelAnimationFrame( numEl._vybogCounterRaf );
+			}
+			var startVal = parseFloat( cp.startValue );
+			var endVal   = parseFloat( cp.endValue );
+			if ( ! isFinite( startVal ) ) startVal = 0;
+			if ( ! isFinite( endVal ) ) endVal = 0;
+			var duration = Math.max( 100, parseInt( cp.duration, 10 ) || 2000 );
+			var easing   = cp.easing || 'easeOut';
+			var startTs  = null;
+			var self     = this;
+
+			function ease( t ) {
+				if ( easing === 'linear' ) return t;
+				if ( easing === 'easeInOut' ) return t < 0.5 ? 2 * t * t : 1 - Math.pow( -2 * t + 2, 2 ) / 2;
+				return 1 - Math.pow( 1 - t, 3 );
+			}
+
+			function step( ts ) {
+				if ( ! startTs ) startTs = ts;
+				var progress = Math.min( 1, ( ts - startTs ) / duration );
+				var current  = startVal + ( endVal - startVal ) * ease( progress );
+				numEl.textContent = self.formatCounterNumber( current, cp );
+				if ( progress < 1 ) {
+					numEl._vybogCounterRaf = requestAnimationFrame( step );
+				} else {
+					numEl.textContent = self.formatCounterNumber( endVal, cp );
+					numEl._vybogCounterRaf = null;
+				}
+			}
+
+			numEl.textContent = this.formatCounterNumber( startVal, cp );
+			numEl._vybogCounterRaf = requestAnimationFrame( step );
+		},
+
+		renderCounterPreview: function ( item, isSubModule ) {
+			var cp        = item.counterProps = item.counterProps || this.defaultCounterProps();
+			var style     = isSubModule ? ( item.style || {} ) : ( this.getLayerStyle( item ) || item.style || {} );
+			var fs        = ( style.fontSize !== undefined && style.fontSize !== '' ) ? style.fontSize : ( isSubModule ? 36 : 48 );
+			var color     = style.color || '#ffffff';
+			var weight    = style.weight || '700';
+			var lh        = style.lineHeight || 1.1;
+			var textAlign = style.textAlign || 'center';
+			var alignFlex = textAlign === 'left' ? 'flex-start' : ( textAlign === 'right' ? 'flex-end' : 'center' );
+			var gap       = ( cp.gap !== undefined && cp.gap !== '' ) ? parseInt( cp.gap, 10 ) : 6;
+
+			var wrapStyle = 'display:flex;flex-direction:column;align-items:' + alignFlex + ';text-align:' + textAlign + ';gap:' + gap + 'px;pointer-events:none;';
+			if ( style.fontFamily ) {
+				wrapStyle += 'font-family:' + style.fontFamily + ';';
+				this.loadGoogleFont( style.fontFamily );
+			}
+
+			var numCss = 'font-size:' + fs + 'px;font-weight:' + weight + ';line-height:' + lh + ';color:' + color + ';';
+			if ( style.letterSpacing ) {
+				numCss += 'letter-spacing:' + ( isNaN( Number( style.letterSpacing ) ) ? style.letterSpacing : style.letterSpacing + 'px' ) + ';';
+			}
+
+			var numEl = el( 'span', { class: 'vybog-counter-number', style: numCss }, [
+				this.formatCounterNumber( cp.endValue !== undefined ? cp.endValue : 1000, cp )
+			] );
+			numEl.style.setProperty( 'font-size', fs + 'px', 'important' );
+			numEl.style.setProperty( 'color', color, 'important' );
+
+			var children = [];
+			var titleEl  = null;
+			if ( cp.title ) {
+				var tColor = cp.titleColor || '#cbd5e1';
+				var tSize  = parseInt( cp.titleSize, 10 ) || 16;
+				titleEl = el( 'span', {
+					class: 'vybog-counter-title',
+					style: 'font-size:' + tSize + 'px;color:' + tColor + ';font-weight:500;'
+				}, [ cp.title ] );
+			}
+
+			if ( titleEl && cp.titlePosition === 'top' ) {
+				children.push( titleEl );
+			}
+			children.push( numEl );
+			if ( titleEl && cp.titlePosition !== 'top' ) {
+				children.push( titleEl );
+			}
+
+			return el( 'div', { class: 'vybog-counter-el', style: wrapStyle }, children );
+		},
+
 		renderShapePreview: function ( item, isSubModule ) {
 			var sp        = item.shapeProps = item.shapeProps || this.defaultShapeProps();
 			var shapeType = sp.shapeType || 'rectangle';
@@ -1399,6 +1523,9 @@
 			} else if ( layer.type === 'shape' ) {
 				content = App.renderShapePreview( layer, false );
 
+			} else if ( layer.type === 'counter' ) {
+				content = App.renderCounterPreview( layer, false );
+
 			} else if ( layer.type === 'button' ) {
 				var lBtnPadTop = ( layer.advanced && layer.advanced.paddingTop ) ? layer.advanced.paddingTop : '10px';
 				var lBtnPadRight = ( layer.advanced && layer.advanced.paddingRight ) ? layer.advanced.paddingRight : '24px';
@@ -1615,6 +1742,9 @@
 			} else if ( mod.type === 'shape' ) {
 				inner = App.renderShapePreview( mod, true );
 
+			} else if ( mod.type === 'counter' ) {
+				inner = App.renderCounterPreview( mod, true );
+
 			} else if ( mod.type === 'button' ) {
 				var btnFs = ( modStyle.fontSize !== undefined && modStyle.fontSize !== null && modStyle.fontSize !== '' )
 					? modStyle.fontSize
@@ -1816,7 +1946,7 @@
 			// Cache text element reference once â€” querySelector is expensive in a hot loop
 			var textEl = ( layer.type === 'text' || layer.type === 'button' )
 				? ( node.querySelector( 'span' ) || node.querySelector( 'div' ) )
-				: null;
+				: ( layer.type === 'counter' ? node.querySelector( '.vybog-counter-number' ) : null );
 
 			node.style.willChange = 'width,height,font-size,left,top';
 
@@ -1832,10 +1962,10 @@
 						var cdx = pendingDX / scaleX;
 						var cdy = pendingDY / scaleY;
 
-						if ( layer.type === 'text' || layer.type === 'button' ) {
+						if ( layer.type === 'text' || layer.type === 'button' || layer.type === 'counter' ) {
 							var newSize = Math.max( 8, Math.min( 200, initialFontSize + Math.round( cdx * 0.2 ) ) );
 							style.fontSize = newSize;
-							if ( textEl ) { textEl.style.fontSize = newSize + 'px'; }
+							if ( textEl ) { textEl.style.setProperty( 'font-size', newSize + 'px', 'important' ); }
 						} else {
 							var newW = Math.round( Math.max( 20, initialWidth  + cdx ) );
 							var newH = Math.round( Math.max( 20, initialHeight + cdy ) );
@@ -3338,6 +3468,9 @@
 			} else if ( layer.type === 'shape' ) {
 				this.buildShapeInspector( wrap, layer, false );
 
+			} else if ( layer.type === 'counter' ) {
+				this.buildCounterInspector( wrap, layer, false );
+
 			} else if ( layer.type === 'video' ) {
 				this.buildVideoInspector( wrap, layer );
 
@@ -3357,6 +3490,9 @@
 					}, style.color ) ) );
 				} else if ( layer.type === 'shape' ) {
 				content = App.renderShapePreview( layer, false );
+
+			} else if ( layer.type === 'counter' ) {
+				content = App.renderCounterPreview( layer, false );
 
 			} else if ( layer.type === 'button' ) {
 					wrap.appendChild( this.field( 'Button Text', this.textInput( layer.content, function ( v ) {
@@ -3746,7 +3882,7 @@
 			var tableHdr = el( 'div', { class: 'vybog-multi-device-table__hdr' } );
 			tableHdr.appendChild( el( 'div', { class: 'vybog-multi-device-table__title' }, [ '📐 Position & Size for All Screensizes' ] ) );
 			tableCard.appendChild( tableHdr );
-			var hasFont = ( layer.type === 'text' || layer.type === 'richtext' || layer.type === 'button' );
+			var hasFont = ( layer.type === 'text' || layer.type === 'richtext' || layer.type === 'button' || layer.type === 'counter' );
 			if ( hasFont ) {
 				tableCard.classList.add( 'vybog-multi-device-table--with-font' );
 			}
@@ -3907,7 +4043,7 @@
 
 				if ( hasFont ) {
 					var devFs = d.key === 'desktop'
-						? ( ( layer.style && layer.style.fontSize !== undefined ) ? layer.style.fontSize : ( layer.type === 'button' ? 18 : 32 ) )
+						? ( ( layer.style && layer.style.fontSize !== undefined ) ? layer.style.fontSize : ( layer.type === 'button' ? 18 : ( layer.type === 'counter' ? 48 : 32 ) ) )
 						: ( ( layer.responsive && typeof layer.responsive === 'object' && layer.responsive[ d.key ] && layer.responsive[ d.key ].fontSize !== undefined )
 							? layer.responsive[ d.key ].fontSize
 							: '' );
@@ -3915,7 +4051,7 @@
 					var fsIn = el( 'input', {
 						type: 'number',
 						id: 'vybog-multi-fs-' + d.key,
-						placeholder: String( ( layer.style && layer.style.fontSize ) || ( layer.type === 'button' ? 18 : 32 ) )
+						placeholder: String( ( layer.style && layer.style.fontSize ) || ( layer.type === 'button' ? 18 : ( layer.type === 'counter' ? 48 : 32 ) ) )
 					} );
 					fsIn.value = ( devFs !== undefined && devFs !== null && devFs !== '' ) ? devFs : '';
 					fsIn.addEventListener( 'input', function () {
@@ -4349,8 +4485,9 @@
 			( layer.modules || [] ).forEach( function ( mod, idx ) {
 				var modTitle = mod.type === 'text' || mod.type === 'richtext' ? ( mod.content ? mod.content.replace(/<[^>]+>/g, '').slice(0, 20) : 'Text' ) :
 				               mod.type === 'button' ? ( mod.content || 'Button' ) :
+				               mod.type === 'counter' ? ( mod.counterProps ? ( ( mod.counterProps.prefix || '' ) + mod.counterProps.endValue + ( mod.counterProps.suffix || '' ) ) : 'Counter' ) :
 				               mod.type === 'image' ? 'Image' :
-				               mod.type === 'video' ? 'Video' : 'Module';
+				               mod.type === 'video' ? 'Video' : ( mod.type === 'shape' ? 'Shape' : 'Module' );
 
 				var item = el( 'div', { style: 'display:flex;align-items:center;justify-content:space-between;background:#1e242b;padding:6px 10px;border-radius:4px;border:1px solid #303844;' } );
 				var label = el( 'div', { style: 'font-size:12px;font-weight:600;color:#e2e8f0;' }, [
@@ -4623,6 +4760,9 @@
 			} else if ( mod.type === 'shape' ) {
 				this.buildShapeInspector( wrap, mod, true );
 
+			} else if ( mod.type === 'counter' ) {
+				this.buildCounterInspector( wrap, mod, true );
+
 			} else if ( mod.type === 'video' ) {
 				wrap.appendChild( this.field( 'Video URL', this.textInput( mod.videoSrc || '', function ( v ) {
 					mod.videoSrc = v;
@@ -4646,6 +4786,9 @@
 					}, ( mod.style && mod.style.color ) || '#ffffff' ) ) );
 				} else if ( mod.type === 'shape' ) {
 				inner = App.renderShapePreview( mod, true );
+
+			} else if ( mod.type === 'counter' ) {
+				inner = App.renderCounterPreview( mod, true );
 
 			} else if ( mod.type === 'button' ) {
 					wrap.appendChild( this.field( 'Button Text', this.textInput( mod.content || '', function ( v ) {
@@ -4891,7 +5034,7 @@
 
 			self.normalizeLayerResponsive( mod );
 			var curDev = self.activeDevice || 'desktop';
-			var hasFont = ( mod.type === 'text' || mod.type === 'richtext' || mod.type === 'button' );
+			var hasFont = ( mod.type === 'text' || mod.type === 'richtext' || mod.type === 'button' || mod.type === 'counter' );
 
 			// Section title
 			wrap.appendChild( el( 'h4', {}, [ '📐 Responsive Sizing (All Screens)' ] ) );
@@ -4991,7 +5134,7 @@
 
 				if ( hasFont ) {
 					var devFs = d.key === 'desktop'
-						? ( ( mod.style && mod.style.fontSize !== undefined ) ? mod.style.fontSize : ( mod.type === 'button' ? 16 : 18 ) )
+						? ( ( mod.style && mod.style.fontSize !== undefined ) ? mod.style.fontSize : ( mod.type === 'button' ? 16 : ( mod.type === 'counter' ? 36 : 18 ) ) )
 						: ( ( mod.responsive && typeof mod.responsive === 'object' && mod.responsive[ d.key ] && mod.responsive[ d.key ].fontSize !== undefined )
 							? mod.responsive[ d.key ].fontSize
 							: '' );
@@ -4999,7 +5142,7 @@
 					var fsIn = el( 'input', {
 						type: 'number',
 						id: 'vybog-submod-fs-' + d.key,
-						placeholder: String( ( mod.style && mod.style.fontSize ) || ( mod.type === 'button' ? 16 : 18 ) )
+						placeholder: String( ( mod.style && mod.style.fontSize ) || ( mod.type === 'button' ? 16 : ( mod.type === 'counter' ? 36 : 18 ) ) )
 					} );
 					fsIn.value = ( devFs !== undefined && devFs !== null && devFs !== '' ) ? devFs : '';
 
@@ -5075,6 +5218,7 @@
 				[ 'richtext', 'Text Editor Module' ],
 				[ 'button',   'Button Module' ],
 				[ 'shape',    'Shape Module' ],
+				[ 'counter',  'Counter Module' ],
 				[ 'image',    'Image Module' ],
 				[ 'video',    'Video Module' ]
 			];
@@ -5095,11 +5239,11 @@
 						src: '',
 						videoSrc: '',
 						style: {
-							fontSize: pair[0] === 'button' ? 16 : 18,
+							fontSize: pair[0] === 'button' ? 16 : ( pair[0] === 'counter' ? 36 : 18 ),
 							lineHeight: 1.2,
 							color: '#ffffff',
 							bgColor: pair[0] === 'button' ? '#2563eb' : ( pair[0] === 'shape' ? 'rgba(255,255,255,0.2)' : '' ),
-							weight: '600',
+							weight: pair[0] === 'counter' ? '700' : '600',
 							flex: '0 0 auto',
 							width: pair[0] === 'shape' ? '100%' : 0,
 							height: pair[0] === 'shape' ? '80px' : 0,
@@ -5108,6 +5252,10 @@
 					};
 					if ( pair[0] === 'shape' ) {
 						newMod.shapeProps = self.defaultShapeProps();
+					}
+					if ( pair[0] === 'counter' ) {
+						newMod.counterProps = self.defaultCounterProps();
+						newMod.style.textAlign = 'center';
 					}
 					layer.modules = layer.modules || [];
 					layer.modules.push( newMod );
@@ -6296,12 +6444,12 @@
 			if ( ! this.config || ! this.config.slides ) return;
 			this.config.slides.forEach( function ( slide ) {
 				( slide.layers || [] ).forEach( function ( layer ) {
-					if ( ( layer.type === 'text' || layer.type === 'richtext' || layer.type === 'button' ) && layer.style && layer.style.fontFamily ) {
+					if ( ( layer.type === 'text' || layer.type === 'richtext' || layer.type === 'button' || layer.type === 'counter' ) && layer.style && layer.style.fontFamily ) {
 						self.loadGoogleFont( layer.style.fontFamily );
 					}
 					if ( layer.type === 'container' && layer.modules ) {
 						layer.modules.forEach( function ( mod ) {
-							if ( ( mod.type === 'text' || mod.type === 'richtext' || mod.type === 'button' ) && mod.style && mod.style.fontFamily ) {
+							if ( ( mod.type === 'text' || mod.type === 'richtext' || mod.type === 'button' || mod.type === 'counter' ) && mod.style && mod.style.fontFamily ) {
 								self.loadGoogleFont( mod.style.fontFamily );
 							}
 						} );
@@ -6961,6 +7109,199 @@
 				function ( v ) { item.linkTarget = v; self.markDirty(); }
 			) ) );
 			wrap.appendChild( hvCard );
+		},
+
+		buildCounterInspector: function ( wrap, item, isSubModule ) {
+			var self = this;
+			var cp = item.counterProps = item.counterProps || this.defaultCounterProps();
+			var style = isSubModule ? ( item.style = item.style || {} ) : this.getEditableLayerStyle( item );
+
+			// 1. Counter Values & Animation
+			var valCard = el( 'div', { class: 'vybog-shape-section-card' } );
+			valCard.appendChild( el( 'h4', {}, [ 'Counter Values & Animation' ] ) );
+
+			var numRow = el( 'div', { class: 'vybog-counter-row-2col' } );
+			numRow.appendChild( this.field( 'Start Number', this.textInput( cp.startValue !== undefined ? cp.startValue : 0, function ( v ) {
+				var n = parseFloat( v );
+				cp.startValue = isNaN( n ) ? 0 : n;
+				self.markDirty();
+				self.renderCanvas();
+			}, 'number' ) ) );
+			numRow.appendChild( this.field( 'End Number', this.textInput( cp.endValue !== undefined ? cp.endValue : 1000, function ( v ) {
+				var n = parseFloat( v );
+				cp.endValue = isNaN( n ) ? 0 : n;
+				self.markDirty();
+				self.renderCanvas();
+			}, 'number' ) ) );
+			valCard.appendChild( numRow );
+
+			var fixRow = el( 'div', { class: 'vybog-counter-row-2col' } );
+			fixRow.appendChild( this.field( 'Prefix (e.g. $)', this.textInput( cp.prefix || '', function ( v ) {
+				cp.prefix = v;
+				self.markDirty();
+				self.renderCanvas();
+			} ) ) );
+			fixRow.appendChild( this.field( 'Suffix (e.g. +, %)', this.textInput( cp.suffix !== undefined ? cp.suffix : '+', function ( v ) {
+				cp.suffix = v;
+				self.markDirty();
+				self.renderCanvas();
+			} ) ) );
+			valCard.appendChild( fixRow );
+
+			var animRow = el( 'div', { class: 'vybog-counter-row-2col' } );
+			animRow.appendChild( this.field( 'Duration (ms)', this.textInput( cp.duration || 2000, function ( v ) {
+				cp.duration = Math.min( 20000, Math.max( 100, parseInt( v, 10 ) || 2000 ) );
+				self.markDirty();
+			}, 'number' ) ) );
+			animRow.appendChild( this.field( 'Decimals (0-4)', this.textInput( cp.decimals || 0, function ( v ) {
+				cp.decimals = Math.min( 4, Math.max( 0, parseInt( v, 10 ) || 0 ) );
+				self.markDirty();
+				self.renderCanvas();
+			}, 'number' ) ) );
+			valCard.appendChild( animRow );
+
+			valCard.appendChild( this.field( 'Thousand Separator', this.selectInput(
+				[
+					[ ',', 'Comma (1,000)' ],
+					[ '.', 'Dot (1.000)' ],
+					[ ' ', 'Space (1 000)' ],
+					[ '',  'None (1000)' ],
+				],
+				cp.separator !== undefined ? cp.separator : ',',
+				function ( v ) {
+					cp.separator = v;
+					self.markDirty();
+					self.renderCanvas();
+				}
+			) ) );
+
+			valCard.appendChild( this.field( 'Count Easing', this.selectInput(
+				[
+					[ 'easeOut',   'Ease Out (Smooth Slowdown)' ],
+					[ 'linear',    'Linear (Constant Speed)' ],
+					[ 'easeInOut', 'Ease In-Out' ],
+				],
+				cp.easing || 'easeOut',
+				function ( v ) {
+					cp.easing = v;
+					self.markDirty();
+				}
+			) ) );
+
+			var previewBtn = el( 'button', {
+				type: 'button',
+				class: 'vybog-topbar__btn vybog-topbar__btn--primary',
+				style: 'width:100%;justify-content:center;margin-top:4px;'
+			}, [ '▶ Preview Count Animation' ] );
+			previewBtn.addEventListener( 'click', function () {
+				var targetEl = document.querySelector( '.vybog-canvas-layer[data-layer-id="' + item.id + '"] .vybog-counter-number' );
+				if ( ! targetEl && isSubModule && self.selection ) {
+					var cNode = document.querySelector( '.vybog-canvas-layer[data-layer-id="' + self.selection.id + '"]' );
+					if ( cNode ) {
+						var subs = cNode.querySelectorAll( '.vybog-container-submodule' );
+						if ( subs[ self.selection.subModuleIndex ] ) {
+							targetEl = subs[ self.selection.subModuleIndex ].querySelector( '.vybog-counter-number' );
+						}
+					}
+				}
+				if ( targetEl ) {
+					self.animateCounterEl( targetEl, cp );
+				}
+			} );
+			valCard.appendChild( previewBtn );
+			wrap.appendChild( valCard );
+
+			// 2. Number Typography
+			var typoCard = el( 'div', { class: 'vybog-shape-section-card' } );
+			typoCard.appendChild( el( 'h4', {}, [ 'Number Typography' ] ) );
+
+			typoCard.appendChild( this.field( 'Font Family (Google Fonts)', this.fontFamilyInput( style.fontFamily || '', function ( v ) {
+				style.fontFamily = v;
+				if ( v ) self.loadGoogleFont( v );
+				self.markDirty();
+				self.renderCanvas();
+			} ) ) );
+
+			this.buildResponsiveFontSizeField( typoCard, item, style );
+
+			typoCard.appendChild( this.field( 'Font Weight', this.selectInput(
+				[ [ '400', 'Regular' ], [ '600', 'Semibold' ], [ '700', 'Bold' ] ],
+				style.weight || '700',
+				function ( v ) {
+					style.weight = v;
+					self.markDirty();
+					self.renderCanvas();
+				}
+			) ) );
+
+			typoCard.appendChild( this.field( 'Number Color', this.textInput( style.color || '#ffffff', function ( v ) {
+				style.color = v;
+				self.markDirty();
+				self.renderCanvas();
+			}, 'color', 'Number Color' ) ) );
+
+			typoCard.appendChild( this.field( 'Background Color', this.textInput( style.bgColor || '', function ( v ) {
+				style.bgColor = v;
+				self.markDirty();
+				self.renderCanvas();
+			}, 'color', 'Background Color' ) ) );
+
+			typoCard.appendChild( this.field( 'Alignment', this.selectInput(
+				[ [ 'left', 'Left' ], [ 'center', 'Center' ], [ 'right', 'Right' ] ],
+				style.textAlign || 'center',
+				function ( v ) {
+					style.textAlign = v;
+					self.markDirty();
+					self.renderCanvas();
+				}
+			) ) );
+
+			typoCard.appendChild( this.field( 'Letter Spacing (px)', this.textInput( style.letterSpacing || '', function ( v ) {
+				style.letterSpacing = v;
+				self.markDirty();
+				self.renderCanvas();
+			} ) ) );
+			wrap.appendChild( typoCard );
+
+			// 3. Title / Label
+			var titleCard = el( 'div', { class: 'vybog-shape-section-card' } );
+			titleCard.appendChild( el( 'h4', {}, [ 'Counter Title / Label' ] ) );
+
+			titleCard.appendChild( this.field( 'Label Text', this.textInput( cp.title || '', function ( v ) {
+				cp.title = v;
+				self.markDirty();
+				self.renderCanvas();
+			} ) ) );
+
+			titleCard.appendChild( this.field( 'Label Position', this.selectInput(
+				[ [ 'bottom', 'Below Number' ], [ 'top', 'Above Number' ] ],
+				cp.titlePosition || 'bottom',
+				function ( v ) {
+					cp.titlePosition = v;
+					self.markDirty();
+					self.renderCanvas();
+				}
+			) ) );
+
+			var tRow = el( 'div', { class: 'vybog-counter-row-2col' } );
+			tRow.appendChild( this.field( 'Label Size (px)', this.textInput( cp.titleSize || 16, function ( v ) {
+				cp.titleSize = Math.min( 120, Math.max( 8, parseInt( v, 10 ) || 16 ) );
+				self.markDirty();
+				self.renderCanvas();
+			}, 'number' ) ) );
+			tRow.appendChild( this.field( 'Gap (px)', this.textInput( cp.gap !== undefined ? cp.gap : 6, function ( v ) {
+				cp.gap = Math.min( 100, Math.max( 0, parseInt( v, 10 ) || 0 ) );
+				self.markDirty();
+				self.renderCanvas();
+			}, 'number' ) ) );
+			titleCard.appendChild( tRow );
+
+			titleCard.appendChild( this.field( 'Label Color', this.textInput( cp.titleColor || '#cbd5e1', function ( v ) {
+				cp.titleColor = v;
+				self.markDirty();
+				self.renderCanvas();
+			}, 'color', 'Label Color' ) ) );
+			wrap.appendChild( titleCard );
 		},
 
 		buildButtonDesignSettings: function ( wrap, target, isSubmodule ) {
@@ -8335,16 +8676,16 @@
 						var newMod = {
 							id: uid( 'mod' ),
 							type: type,
-							content: type === 'button' ? 'Click Me' : ( type === 'image' || type === 'video' || type === 'shape' ? '' : ( type === 'richtext' ? '<p>New text editor</p>' : 'New text layer' ) ),
-							href: type === 'shape' ? '' : '#',
+							content: type === 'button' ? 'Click Me' : ( type === 'image' || type === 'video' || type === 'shape' || type === 'counter' ? '' : ( type === 'richtext' ? '<p>New text editor</p>' : 'New text layer' ) ),
+							href: ( type === 'shape' || type === 'counter' ) ? '' : '#',
 							src: '',
 							videoSrc: '',
 							style: {
-								fontSize: type === 'button' ? 16 : 18,
+								fontSize: type === 'button' ? 16 : ( type === 'counter' ? 36 : 18 ),
 								lineHeight: 1.2,
 								color: '#ffffff',
 								bgColor: type === 'button' ? '#2563eb' : ( type === 'shape' ? 'rgba(255,255,255,0.2)' : '' ),
-								weight: '600',
+								weight: type === 'counter' ? '700' : '600',
 								flex: '0 0 auto',
 								width: type === 'shape' ? '100%' : 0,
 								height: type === 'shape' ? '80px' : 0,
@@ -8353,6 +8694,10 @@
 						};
 						if ( type === 'shape' ) {
 							newMod.shapeProps = App.defaultShapeProps();
+						}
+						if ( type === 'counter' ) {
+							newMod.counterProps = App.defaultCounterProps();
+							newMod.style.textAlign = 'center';
 						}
 						selectedLayer.modules.push( newMod );
 						App.selection = { type: 'layer', id: selectedLayer.id, subModuleIndex: selectedLayer.modules.length - 1 };

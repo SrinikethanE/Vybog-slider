@@ -806,6 +806,26 @@
 	stroke: var(--vybog-shape-hover-border) !important;
 }
 
+/* ===== Counter Layer ===== */
+.vybog-layer--counter {
+	white-space: nowrap;
+}
+.vybog-counter-el {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+.vybog-counter-number {
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+	white-space: nowrap;
+}
+.vybog-counter-title {
+	line-height: 1.3;
+}
+
 .vybog-container-box {
 	width: 100%;
 	height: 100%;
